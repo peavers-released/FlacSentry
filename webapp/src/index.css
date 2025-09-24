@@ -1,0 +1,7 @@
+@import 'tailwindcss';
+
+@plugin 'daisyui' {
+  themes: light --default, dark --prefersdark, dracula, cupcake, cyberpunk, forest, aqua, retro, synthwave, valentine, halloween, garden, lofi, pastel, fantasy, wireframe, black, luxury, cmyk;
+}
+
+@plugin '@tailwindcss/typography';

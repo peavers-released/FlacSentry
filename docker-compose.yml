@@ -1,0 +1,50 @@
+version: '3.8'
+
+services:
+  audio-transcoder:
+    build: .
+    image: audio-transcoder:latest
+    container_name: audio-transcoder
+    restart: unless-stopped
+    ports:
+      - "80:80"      # Web interface and API
+    volumes:
+      # Input directory (read-only) - your source music library
+      - /mnt/media/music:/input:ro
+
+      # Output directory - where transcoded files will be created
+      - /mnt/media/music_apple:/output
+      -
+    environment:
+      # Directories
+      - INPUT_DIR=/input
+      - OUTPUT_DIR=/output
+
+      # Audio formats to convert (comma-separated, no spaces)
+      - SUPPORTED_FORMATS=flac,mp3,wav,ape,wv,ogg,opus,aac
+
+      # Target format for output
+      # alac = Apple Lossless (larger files, perfect quality)
+      # aac = Advanced Audio Coding (smaller files, very good quality)
+      - TARGET_FORMAT=alac
+      - TARGET_EXTENSION=m4a
+
+      # Performance settings (0 = auto-detect CPU cores)
+      - MAX_CONCURRENT_JOBS=0
+      - POLL_INTERVAL=60
+
+      # Logging
+      - LOG_LEVEL=INFO
+
+      # File handling
+      - PRESERVE_PERMISSIONS=true
+      - CLEANUP_FAILED_FILES=true
+
+      # Set to true for initial full library scan
+      - FORCE_REPROCESS=false
+
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"

@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Audio Transcoder - Efficient Audio Format Conversion</title>
+    <link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+    <header>
+        <nav>
+            <h1>Audio Transcoder</h1>
+            <ul>
+                <li><a href="#features">Features</a></li>
+                <li><a href="#docs">Documentation</a></li>
+                <li><a href="#api">API</a></li>
+                <li><a href="https://github.com/chris/audio-transcoder">GitHub</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main>
+        <section class="hero">
+            <h2>Efficient Audio Format Conversion</h2>
+            <p>High-performance audio transcoding service with support for multiple formats and concurrent processing.</p>
+            <div class="buttons">
+                <a href="https://github.com/chris/audio-transcoder" class="btn btn-primary">View on GitHub</a>
+                <a href="#docs" class="btn btn-secondary">Get Started</a>
+            </div>
+        </section>
+
+        <section id="features">
+            <h2>Features</h2>
+            <div class="feature-grid">
+                <div class="feature">
+                    <h3>🎵 Multiple Formats</h3>
+                    <p>Support for FLAC, MP3, WAV, APE, WV, OGG, Opus, AAC, and more</p>
+                </div>
+                <div class="feature">
+                    <h3>⚡ High Performance</h3>
+                    <p>Concurrent processing with configurable worker pools</p>
+                </div>
+                <div class="feature">
+                    <h3>💾 Smart Storage</h3>
+                    <p>SQLite-backed tracking with file deduplication</p>
+                </div>
+                <div class="feature">
+                    <h3>🐳 Docker Ready</h3>
+                    <p>Containerized deployment with Docker Compose</p>
+                </div>
+                <div class="feature">
+                    <h3>📊 Web Dashboard</h3>
+                    <p>Real-time monitoring and management interface</p>
+                </div>
+                <div class="feature">
+                    <h3>🔌 REST API</h3>
+                    <p>Programmatic access for automation and integration</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="docs">
+            <h2>Quick Start</h2>
+            <pre><code># Clone the repository
+git clone https://github.com/chris/audio-transcoder.git
+cd audio-transcoder
+
+# Build and run with Docker
+docker-compose up -d
+
+# Or build from source
+go build -o audio-transcoder ./cmd/audio-transcoder
+./audio-transcoder</code></pre>
+        </section>
+
+        <section id="api">
+            <h2>API Documentation</h2>
+            <p>The Audio Transcoder provides a REST API for programmatic access:</p>
+            <ul>
+                <li><code>GET /api/status</code> - Service status and statistics</li>
+                <li><code>GET /api/jobs</code> - List conversion jobs</li>
+                <li><code>POST /api/transcode</code> - Submit transcoding job</li>
+                <li><code>GET /api/jobs/{id}</code> - Get job details</li>
+            </ul>
+        </section>
+    </main>
+
+    <footer>
+        <p>&copy; 2024 Audio Transcoder. MIT Licensed.</p>
+    </footer>
+</body>
+</html>

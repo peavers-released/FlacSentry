@@ -1,0 +1,21 @@
+# State directory (contains processed file tracking)
+state/
+
+# Development directories (local test files)
+.dev/
+
+# IDE files
+.idea/
+*.iml
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Docker volumes
+transcoder-state/
+
+# Logs
+*.log
+
+**/node_modules
