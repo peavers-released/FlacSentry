@@ -1,9 +1,67 @@
 .PHONY: all server webapp docs docker clean help
 
+# ==============================================================================
 # Variables
-DOCKER_IMAGE=audio-transcoder:latest
+# ==============================================================================
+DOCKER_IMAGE = peavers/flacsentry:latest
+GOPATH := $(shell go env GOPATH)
 
-# Server targets
+# ==============================================================================
+# Main Targets
+# ==============================================================================
+all: server-build webapp-build
+	@echo "Build complete"
+
+help:
+	@echo "FlacSentry Makefile"
+	@echo ""
+	@echo "Usage:"
+	@echo "  make dev          Run both server and webapp in development mode"
+	@echo "  make all          Build everything for production"
+	@echo "  make docker-build Build Docker image"
+	@echo ""
+	@echo "Development:"
+	@echo "  make dev          Run both server and webapp with hot reload"
+	@echo "  make server-dev   Run server with hot reload"
+	@echo "  make webapp-dev   Run webapp development server"
+	@echo "  make server-run   Run built server binary"
+	@echo ""
+	@echo "Building:"
+	@echo "  make all          Build server and webapp"
+	@echo "  make server-build Build server binary"
+	@echo "  make webapp-build Build webapp for production"
+	@echo ""
+	@echo "Docker:"
+	@echo "  make docker-build Build Docker image"
+	@echo "  make docker-up    Start with docker-compose"
+	@echo "  make docker-down  Stop containers"
+	@echo "  make docker-logs  View container logs"
+	@echo ""
+	@echo "Testing:"
+	@echo "  make server-test  Run server tests"
+	@echo ""
+	@echo "Utilities:"
+	@echo "  make docs-serve   Preview documentation locally"
+	@echo "  make clean        Remove all build artifacts"
+	@echo "  make clean-dev    Clear development data"
+
+# ==============================================================================
+# Development
+# ==============================================================================
+dev:
+	@echo "Starting FlacSentry in development mode..."
+	@echo "Place test audio files in .dev/input/ directory"
+	@echo "Server API: http://localhost:8081"
+	@echo "Web Interface: http://localhost:5173"
+	@echo ""
+	@trap 'kill %1 %2' INT; \
+		$(MAKE) server-dev & \
+		$(MAKE) webapp-dev & \
+		wait
+
+# ==============================================================================
+# Server Targets
+# ==============================================================================
 server-build:
 	cd server && go build -o bin/audio-transcoder ./cmd/audio-transcoder
 
@@ -15,7 +73,6 @@ server-run: server-build
 	cd server && \
 	INPUT_DIR=../.dev/input \
 	OUTPUT_DIR=../.dev/output \
-	DB_FILE=../.dev/state/transcoder.db \
 	API_PORT=8081 \
 	LOG_LEVEL=INFO \
 	TARGET_FORMAT=alac \
@@ -33,16 +90,17 @@ server-dev:
 	cd server && \
 	INPUT_DIR=../.dev/input \
 	OUTPUT_DIR=../.dev/output \
-	DB_FILE=../.dev/state/transcoder.db \
 	API_PORT=8081 \
 	LOG_LEVEL=DEBUG \
 	TARGET_FORMAT=alac \
 	TARGET_EXTENSION=m4a \
 	SUPPORTED_FORMATS=flac,mp3,wav,ape,wv,ogg,opus,aac \
 	MAX_CONCURRENT_JOBS=2 \
-	$(shell go env GOPATH)/bin/air
+	$(GOPATH)/bin/air
 
-# Webapp targets
+# ==============================================================================
+# Webapp Targets
+# ==============================================================================
 webapp-install:
 	cd webapp && npm install
 
@@ -52,7 +110,9 @@ webapp-dev: webapp-install
 webapp-build: webapp-install
 	cd webapp && npm run build
 
-# Docker targets
+# ==============================================================================
+# Docker Targets
+# ==============================================================================
 docker-build:
 	docker build -t $(DOCKER_IMAGE) .
 
@@ -65,60 +125,20 @@ docker-down:
 docker-logs:
 	docker-compose logs -f
 
-# Documentation
-docs-serve:
-	@which python3 > /dev/null && python3 -m http.server -d docs 8000 || (cd docs && python -m SimpleHTTPServer 8000)
+docker-restart: docker-down docker-up
 
-# Development targets
-dev:
-	@echo "Starting all services in development mode..."
-	@echo "Place test audio files in .dev/input/ directory"
-	@echo "Server API: http://localhost:8081"
-	@echo "Web Interface: http://localhost:5173"
-	@echo ""
-	@trap 'kill %1 %2' INT; \
-		$(MAKE) server-dev & \
-		$(MAKE) webapp-dev & \
-		wait
-
-# Clean build artifacts
+# ==============================================================================
+# Cleanup
+# ==============================================================================
 clean:
 	rm -rf server/bin/
 	rm -rf webapp/dist/
 	rm -rf webapp/node_modules/
+	@echo "Cleaned build artifacts"
 
-# Clean development data
 clean-dev:
 	rm -rf .dev/input/* .dev/output/* .dev/state/*
 	@echo "Cleared development directories"
 
-# Full build
-all: server-build webapp-build
-
-# Help
-help:
-	@echo "Available targets:"
-	@echo ""
-	@echo "  Development:"
-	@echo "    dev          - Run both server and webapp in dev mode"
-	@echo "    server-dev   - Run server with hot reload (.dev/ directories)"
-	@echo "    server-run   - Run built server binary (.dev/ directories)"
-	@echo "    webapp-dev   - Run webapp dev server"
-	@echo ""
-	@echo "  Build:"
-	@echo "    all          - Build everything locally"
-	@echo "    server-build - Build server binary"
-	@echo "    webapp-build - Build webapp for production"
-	@echo ""
-	@echo "  Docker (Production):"
-	@echo "    docker-build - Build unified Docker image"
-	@echo "    docker-up    - Start with Docker Compose"
-	@echo "    docker-down  - Stop containers"
-	@echo "    docker-logs  - View container logs"
-	@echo ""
-	@echo "  Other:"
-	@echo "    docs-serve   - Preview GitHub Pages locally"
-	@echo "    server-test  - Run server tests"
-	@echo "    clean        - Remove build artifacts"
-	@echo "    clean-dev    - Clear development data (.dev/ directories)"
-	@echo "    help         - Show this help"
+clean-all: clean clean-dev
+	@echo "All clean"

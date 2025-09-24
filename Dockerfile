@@ -64,7 +64,6 @@ RUN mkdir -p /app/state /run/nginx
 # Environment variables with defaults
 ENV INPUT_DIR=/input \
     OUTPUT_DIR=/output \
-    DB_FILE=/app/state/transcoder.db \
     POLL_INTERVAL=30 \
     MAX_CONCURRENT_JOBS=0 \
     LOG_LEVEL=INFO \
@@ -85,7 +84,7 @@ HEALTHCHECK --interval=30s --timeout=3s \
   CMD wget -q --spider http://localhost/api/status || exit 1
 
 # Volume mounts
-VOLUME ["/input", "/output", "/app/state"]
+VOLUME ["/input", "/output"]
 
 # Run supervisor to manage both nginx and the server
 CMD ["/usr/bin/supervisord", "-c", "/etc/supervisord.conf"]
