@@ -1,7 +1,5 @@
 # FlacSentry
 
-[https://peavers.github.io/flacsentry/](https://peavers.github.io/flacsentry/)
-
 High-performance audio format conversion service with web dashboard and REST API. Automatically transcodes FLAC, MP3, WAV, and other formats to Apple-compatible ALAC while preserving quality and metadata.
 
 ## Features
